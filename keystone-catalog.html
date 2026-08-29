@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEYSTONE — Mechanical Keyboard Components</title>
+<meta name="description" content="A modular product catalog for mechanical keyboard switches, keycaps, boards and accessories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1b1a18;
+    --bg-elevated:#242220;
+    --bg-card:#211f1c;
+    --text:#ede9e2;
+    --text-dim:#a39c91;
+    --amber:#e8a33d;
+    --teal:#4f9e93;
+    --red:#c1443c;
+    --border:#38352f;
+    --radius:2px;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  img,svg{display:block;max-width:100%;}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  /* ---------- layout shell ---------- */
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;}
+  header.site{
+    position:sticky;top:0;z-index:40;
+    background:rgba(27,26,24,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-row{
+    display:flex;align-items:center;gap:28px;
+    padding:16px 0;
+  }
+  .wordmark{
+    font-family:var(--mono);font-weight:700;font-size:19px;
+    letter-spacing:0.04em;
+    display:flex;align-items:center;gap:8px;
+    flex-shrink:0;
+  }
+  .wordmark .dot{width:8px;height:8px;background:var(--amber);border-radius:1px;transform:rotate(45deg);}
+  .search-wrap{flex:1;max-width:340px;position:relative;}
+  .search-wrap input{
+    width:100%;background:var(--bg-elevated);border:1px solid var(--border);
+    color:var(--text);padding:9px 12px 9px 34px;font-family:var(--sans);font-size:14px;
+    border-radius:var(--radius);
+  }
+  .search-wrap input::placeholder{color:var(--text-dim);}
+  .search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-dim);}
+  .nav-spacer{flex:1;}
+  .cart-btn{
+    display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border);
+    color:var(--text);padding:8px 14px;border-radius:var(--radius);font-family:var(--mono);font-size:13px;
+    transition:border-color .15s ease;
+  }
+  .cart-btn:hover{border-color:var(--amber);}
+  .cart-count{
+    background:var(--amber);color:#1b1a18;font-weight:700;font-size:11px;
+    padding:1px 6px;border-radius:8px;
+  }
+  .chip-row{
+    display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;
+    border-top:1px solid var(--border);
+  }
+  .chip{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+    padding:7px 14px;border:1px solid var(--border);border-radius:20px;
+    color:var(--text-dim);white-space:nowrap;background:transparent;
+    transition:all .15s ease;
+  }
+  .chip:hover{color:var(--text);border-color:var(--text-dim);}
+  .chip.active{background:var(--amber);color:#1b1a18;border-color:var(--amber);font-weight:600;}
+
+  main{padding:32px 0 80px;min-height:60vh;}
+
+  /* ---------- catalog header ---------- */
+  .page-title{
+    font-family:var(--mono);font-size:13px;color:var(--text-dim);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;
+  }
+  .page-heading{
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    margin-bottom:24px;flex-wrap:wrap;
+  }
+  .page-heading h1{font-family:var(--mono);font-size:26px;font-weight:600;}
+  .result-count{font-family:var(--mono);font-size:12.5px;color:var(--text-dim);}
+  select.sort{
+    background:var(--bg-elevated);border:1px solid var(--border);color:var(--text);
+    font-family:var(--mono);font-size:12.5px;padding:7px 10px;border-radius:var(--radius);
+  }
+
+  /* ---------- product grid ---------- */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;
+  }
+  .card{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{border-color:var(--text-dim);transform:translateY(-2px);}
+  .card-media{
+    aspect-ratio:1/1;background:var(--bg-elevated);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;padding:22px;
+  }
+  .badge{
+    position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.05em;padding:3px 7px;border-radius:2px;text-transform:uppercase;font-weight:600;
+  }
+  .badge.new{background:var(--teal);color:#0e2320;}
+  .badge.best{background:var(--amber);color:#1b1a18;}
+  .badge.limited{background:var(--red);color:#fbe9e7;}
+  .card-body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .card-cat{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;}
+  .card-name{font-size:15px;font-weight:600;line-height:1.3;}
+  .card-blurb{font-size:12.5px;color:var(--text-dim);flex:1;}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+  .card-price{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--amber);}
+  .add-btn{
+    background:transparent;border:1px solid var(--border);color:var(--text);
+    font-family:var(--mono);font-size:11.5px;padding:6px 10px;border-radius:var(--radius);
+    transition:all .15s ease;
+  }
+  .add-btn:hover{background:var(--amber);border-color:var(--amber);color:#1b1a18;}
+  .empty-state{
+    padding:60px 20px;text-align:center;color:var(--text-dim);font-family:var(--mono);font-size:13px;
+    grid-column:1/-1;
+  }
+
+  /* ---------- product detail ---------- */
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12.5px;
+    color:var(--text-dim);margin-bottom:22px;
+  }
+  .back-link:hover{color:var(--amber);}
+  .detail-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;
+  }
+  .detail-media{
+    background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);
+    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:44px;position:relative;
+  }
+  .detail-cat{font-family:var(--mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+  .detail-name{font-size:28px;font-weight:600;margin-bottom:10px;line-height:1.2;}
+  .detail-price{font-family:var(--mono);font-size:22px;color:var(--amber);font-weight:600;margin-bottom:18px;}
+  .detail-blurb{color:var(--text-dim);font-size:14.5px;margin-bottom:24px;}
+  .spec-list{list-style:none;margin-bottom:24px;}
+  .spec-list li{
+    display:flex;gap:10px;align-items:flex-start;padding:8px 0;
+    border-bottom:1px solid var(--border);font-size:13.5px;
+  }
+  .spec-list li:last-child{border-bottom:none;}
+  .spec-cross{width:10px;height:10px;flex-shrink:0;margin-top:4px;color:var(--amber);}
+  .spec-label{color:var(--text-dim);min-width:120px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;}
+  .qty-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .stepper{display:flex;border:1px solid var(--border);border-radius:var(--radius);}
+  .stepper button{background:transparent;border:none;color:var(--text);width:34px;height:36px;font-size:15px;}
+  .stepper button:hover{background:var(--bg-elevated);}
+  .stepper span{width:38px;text-align:center;line-height:36px;font-family:var(--mono);font-size:14px;}
+  .primary-btn{
+    background:var(--amber);color:#1b1a18;border:none;padding:12px 22px;
+    font-family:var(--mono);font-weight:600;font-size:13.5px;border-radius:var(--radius);letter-spacing:.02em;
+    transition:opacity .15s ease;
+  }
+  .primary-btn:hover{opacity:.85;}
+  .curve-box{margin-top:8px;}
+  .curve-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+
+  /* ---------- cart ---------- */
+  .cart-line{
+    display:grid;grid-template-columns:64px 1fr auto auto;gap:16px;align-items:center;
+    padding:16px 0;border-bottom:1px solid var(--border);
+  }
+  .cart-line-media{
+    width:64px;height:64px;background:var(--bg-elevated);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;padding:10px;border-radius:var(--radius);
+  }
+  .cart-line-name{font-size:14.5px;font-weight:600;margin-bottom:3px;}
+  .cart-line-cat{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-transform:uppercase;}
+  .remove-link{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:4px;display:inline-block;}
+  .cart-summary{
+    max-width:340px;margin-left:auto;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);
+  }
+  .summary-row{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;color:var(--text-dim);}
+  .summary-row.total{color:var(--text);font-weight:600;font-size:16px;font-family:var(--mono);border-top:1px solid var(--border);margin-top:8px;padding-top:12px;}
+
+  footer.site{border-top:1px solid var(--border);padding:26px 0;margin-top:40px;}
+  footer.site p{font-family:var(--mono);font-size:11.5px;color:var(--text-dim);text-align:center;}
+
+  @media (max-width:760px){
+    .nav-row{flex-wrap:wrap;}
+    .search-wrap{order:3;max-width:none;flex-basis:100%;}
+    .detail-grid{grid-template-columns:1fr;gap:24px;}
+    .cart-line{grid-template-columns:48px 1fr;grid-template-rows:auto auto;}
+    .cart-line-media{width:48px;height:48px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="shell">
+    <div class="nav-row">
+      <a href="#/" class="wordmark"><span class="dot"></span>KEYSTONE</a>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="Search switches, keycaps, boards…" autocomplete="off">
+      </div>
+      <div class="nav-spacer"></div>
+      <a href="#/cart" class="cart-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.4 12.4a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 6H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+        CART <span class="cart-count" id="cartCount">0</span>
+      </a>
+    </div>
+    <div class="chip-row" id="chipRow"></div>
+  </div>
+</header>
+
+<main class="shell" id="app"></main>
+
+<footer class="site">
+  <div class="shell"><p>KEYSTONE — a capstone demo catalog · built as a single self-contained file · no external image requests</p></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= PRODUCT DATA ================= */
+  var CATEGORIES = [
+    {id:'all', label:'All'},
+    {id:'switch', label:'Switches'},
+    {id:'keycap', label:'Keycaps'},
+    {id:'keyboard', label:'Keyboards'},
+    {id:'accessory', label:'Accessories'}
+  ];
+
+  var PRODUCTS = [
+    {id:'sw-01', cat:'switch', stem:'linear', name:'Amber Linear 45', price:0.42, unit:'per switch', badge:'best',
+      blurb:'Smooth top-to-bottom travel with no tactile bump. Tuned for fast, quiet typing.',
+      specs:[['Actuation force','45 gf'],['Travel','4.0 mm'],['Sound','Quiet'],['Pin type','5-pin']]},
+    {id:'sw-02', cat:'switch', stem:'tactile', name:'Ridge Tactile 55', price:0.48, unit:'per switch', badge:'new',
+      blurb:'A pronounced bump right at actuation, so you can feel the register without bottoming out.',
+      specs:[['Actuation force','55 gf'],['Travel','4.0 mm'],['Sound','Moderate'],['Pin type','5-pin']]},
+    {id:'sw-03', cat:'switch', stem:'clicky', name:'Signal Clicky 60', price:0.52, unit:'per switch',
+      blurb:'A crisp audible click paired with a tactile bump. Loud, satisfying, unmistakable.',
+      specs:[['Actuation force','60 gf'],['Travel','4.0 mm'],['Sound','Loud'],['Pin type','3-pin']]},
+    {id:'sw-04', cat:'switch', stem:'linear', name:'Teal Linear 62', price:0.55, unit:'per switch',
+      blurb:'A heavier linear for people who type with intent. Long-spring, factory-lubed.',
+      specs:[['Actuation force','62 gf'],['Travel','4.0 mm'],['Sound','Quiet'],['Pin type','5-pin']]},
+    {id:'kc-01', cat:'keycap', name:'Cream Sculpt — Full Set', price:64.00, unit:'104 keys', badge:'best',
+      blurb:'Double-shot PBT in a cylindrical sculpted profile. Legends that never fade.',
+      specs:[['Profile','Cylindrical, row 1-4'],['Material','Double-shot PBT'],['Count','104 keys'],['Compat.','Cherry-style stem']]},
+    {id:'kc-02', cat:'keycap', name:'Graphite Low — Full Set', price:72.00, unit:'104 keys', badge:'new',
+      blurb:'A flatter, low-profile mould for boards that sit close to the desk.',
+      specs:[['Profile','Low, uniform'],['Material','Double-shot PBT'],['Count','104 keys'],['Compat.','Cherry-style stem']]},
+    {id:'kc-03', cat:'keycap', name:'Rust Artisan Set', price:38.00, unit:'12 keys', badge:'limited',
+      blurb:'A small run of hand-cast resin accent keys in a weathered rust colorway.',
+      specs:[['Profile','Cylindrical'],['Material','Cast resin'],['Count','12 keys'],['Compat.','Cherry-style stem']]},
+    {id:'kb-01', cat:'keyboard', name:'Keystone 65 — Barebones', price:139.00, unit:'kit',
+      blurb:'A 65% aluminum chassis, gasket-mounted, hot-swap PCB. Bring your own switches and caps.',
+      specs:[['Layout','65%, 68 keys'],['Mount','Gasket'],['Plate','FR4'],['Connectivity','USB-C']]},
+    {id:'kb-02', cat:'keyboard', name:'Keystone TKL — Barebones', price:159.00, unit:'kit', badge:'best',
+      blurb:'Full tenkeyless layout with a south-facing hot-swap PCB and dual-gasket mount.',
+      specs:[['Layout','TKL, 87 keys'],['Mount','Dual gasket'],['Plate','Polycarbonate'],['Connectivity','USB-C']]},
+    {id:'kb-03', cat:'keyboard', name:'Keystone Compact 40', price:119.00, unit:'kit', badge:'new',
+      blurb:'A 40% ortholinear board for people who live on layers and shortcuts.',
+      specs:[['Layout','40%, 47 keys'],['Mount','Top mount'],['Plate','Aluminum'],['Connectivity','USB-C']]},
+    {id:'ac-01', cat:'accessory', name:'Screw-in Stabilizer Set', price:14.00, unit:'set of 7',
+      blurb:'Factory-lubed screw-in stabilizers for a rattle-free spacebar and modifiers.',
+      specs:[['Sizes included','2u–6.25u'],['Mount','Screw-in'],['Lube','Pre-applied'],['Material','POM']]},
+    {id:'ac-02', cat:'accessory', name:'Coiled Aviator Cable', price:26.00, unit:'1.8 m',
+      blurb:'A hand-coiled USB-C cable with a detachable aviator connector at the board end.',
+      specs:[['Length','1.8 m coiled'],['Connector','USB-C / aviator'],['Sleeve','Paracord'],['Colorway','Amber / graphite']]},
+    {id:'ac-03', cat:'accessory', name:'Wool Felt Desk Mat', price:32.00, unit:'900×400 mm', badge:'limited',
+      blurb:'A dense wool-blend mat that keeps your board and mouse planted, stitched edges.',
+      specs:[['Size','900 × 400 mm'],['Material','Wool blend felt'],['Thickness','4 mm'],['Base','Non-slip rubber']]},
+    {id:'ac-04', cat:'accessory', name:'Switch Puller & Opener', price:9.00, unit:'tool set',
+      blurb:'A wire switch puller plus a two-piece switch opener for lubing at home.',
+      specs:[['Includes','Puller + opener'],['Material','Steel + ABS'],['Compat.','Most 3/5-pin switches'],['Weight','32 g']]}
+  ];
+
+  var byId = {};
+  PRODUCTS.forEach(function(p){ byId[p.id] = p; });
+
+  /* ================= STATE (in-memory; resets on reload by design) ================= */
+  var state = {
+    search:'',
+    category:'all',
+    sort:'featured',
+    cart:{} // id -> qty
+  };
+
+  /* ================= ICONS (inline SVG, zero external image requests) ================= */
+  function iconFor(cat, accent){
+    var c = accent || 'currentColor';
+    if(cat === 'switch'){
+      return '<svg viewBox="0 0 64 64" width="88" height="88" fill="none" stroke="'+c+'" stroke-width="2">'+
+        '<rect x="10" y="10" width="44" height="44" rx="3"/>'+
+        '<rect x="20" y="20" width="24" height="24" rx="2"/>'+
+        '<path d="M32 20v24M20 32h24" stroke-width="2.5"/>'+
+        '</svg>';
+    }
+    if(cat === 'keycap'){
+      return '<svg viewBox="0 0 64 64" width="88" height="88" fill="none" stroke="'+c+'" stroke-width="2">'+
+        '<path d="M12 24 L52 24 L46 46 L18 46 Z"/>'+
+        '<path d="M18 24 L22 46 M46 24 L42 46" stroke-opacity=".5"/>'+
+        '</svg>';
+    }
+    if(cat === 'keyboard'){
+      return '<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="'+c+'" stroke-width="2">'+
+        '<rect x="6" y="18" width="52" height="28" rx="3"/>'+
+        '<path d="M14 26h4M22 26h4M30 26h4M38 26h4M46 26h4M14 34h4M22 34h4M30 34h4M38 34h4M46 34h4M18 42h28" stroke-width="2"/>'+
+        '</svg>';
+    }
+    // accessory
+    return '<svg viewBox="0 0 64 64" width="88" height="88" fill="none" stroke="'+c+'" stroke-width="2">'+
+      '<path d="M12 44 C12 28 24 16 40 16 C48 16 52 20 52 26 C52 34 44 34 44 26" />'+
+      '<circle cx="44" cy="26" r="3"/>'+
+      '</svg>';
+  }
+
+  function forceCurve(stem){
+    // signature diagram: actuation-force vs travel, shaped per stem type
+    var path, note;
+    if(stem === 'linear'){ path='M8,70 C40,60 90,20 160,14'; note='Smooth, continuous rise — no bump.'; }
+    else if(stem === 'tactile'){ path='M8,70 C40,60 60,10 78,26 C92,38 120,20 160,14'; note='A tactile bump right at the actuation point.'; }
+    else { path='M8,70 C40,60 60,10 78,26 C92,38 120,20 160,14'; note='Tactile bump plus an audible click leaf.'; }
+    var clickMark = stem === 'clicky' ? '<circle cx="78" cy="26" r="4" fill="var(--red)" stroke="none"/>' : '';
+    return '<svg class="curve-box" viewBox="0 0 170 90" width="100%" height="90" style="overflow:visible">'+
+      '<line x1="8" y1="78" x2="164" y2="78" stroke="var(--border)" stroke-width="1"/>'+
+      '<line x1="8" y1="10" x2="8" y2="78" stroke="var(--border)" stroke-width="1"/>'+
+      '<path d="'+path+'" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round"/>'+
+      clickMark+
+      '</svg>'+
+      '<div style="font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:4px">'+note+'</div>';
+  }
+
+  var CROSS = '<svg class="spec-cross" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 0v10M0 5h10"/></svg>';
+
+  /* ================= ROUTER ================= */
+  function parseRoute(){
+    var hash = location.hash.replace(/^#\/?/, '');
+    var parts = hash.split('/').filter(Boolean);
+    if(parts.length === 0) return {name:'catalog'};
+    if(parts[0] === 'product' && parts[1]) return {name:'product', id:parts[1]};
+    if(parts[0] === 'cart') return {name:'cart'};
+    if(parts[0] === 'category' && parts[1]) return {name:'catalog', category:parts[1]};
+    return {name:'catalog'};
+  }
+
+  function navigate(){
+    var route = parseRoute();
+    if(route.category){ state.category = route.category; }
+    if(route.name === 'catalog') renderCatalog();
+    else if(route.name === 'product') renderProduct(route.id);
+    else if(route.name === 'cart') renderCart();
+    renderChips();
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
+  /* ================= RENDER: CHIPS ================= */
+  function renderChips(){
+    var row = document.getElementById('chipRow');
+    row.innerHTML = CATEGORIES.map(function(c){
+      var active = state.category === c.id ? ' active' : '';
+      return '<button class="chip'+active+'" data-cat="'+c.id+'">'+c.label+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(row.querySelectorAll('.chip'), function(btn){
+      btn.addEventListener('click', function(){
+        state.category = btn.getAttribute('data-cat');
+        location.hash = '#/';
+        renderCatalog();
+        renderChips();
+      });
+    });
+  }
+
+  /* ================= RENDER: CATALOG ================= */
+  function currentList(){
+    var list = PRODUCTS.slice();
+    if(state.category !== 'all'){
+      list = list.filter(function(p){ return p.cat === state.category; });
+    }
+    if(state.search){
+      var q = state.search.toLowerCase();
+      list = list.filter(function(p){
+        return p.name.toLowerCase().indexOf(q) > -1 || p.blurb.toLowerCase().indexOf(q) > -1;
+      });
+    }
+    if(state.sort === 'price-asc') list.sort(function(a,b){ return a.price-b.price; });
+    else if(state.sort === 'price-desc') list.sort(function(a,b){ return b.price-a.price; });
+    else if(state.sort === 'name') list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+    return list;
+  }
+
+  function renderCatalog(){
+    var list = currentList();
+    var catLabel = CATEGORIES.filter(function(c){ return c.id === state.category; })[0].label;
+    var app = document.getElementById('app');
+    app.innerHTML =
+      '<div class="page-title">Catalog</div>'+
+      '<div class="page-heading">'+
+        '<h1>'+catLabel+'</h1>'+
+        '<div style="display:flex;align-items:center;gap:14px">'+
+          '<span class="result-count">'+list.length+' item'+(list.length===1?'':'s')+'</span>'+
+          '<select class="sort" id="sortSelect">'+
+            '<option value="featured">Featured</option>'+
+            '<option value="price-asc">Price: low to high</option>'+
+            '<option value="price-desc">Price: high to low</option>'+
+            '<option value="name">Name: A–Z</option>'+
+          '</select>'+
+        '</div>'+
+      '</div>'+
+      '<div class="grid" id="grid"></div>';
+
+    document.getElementById('sortSelect').value = state.sort;
+    document.getElementById('sortSelect').addEventListener('change', function(e){
+      state.sort = e.target.value;
+      renderCatalog();
+    });
+
+    var grid = document.getElementById('grid');
+    if(list.length === 0){
+      grid.innerHTML = '<div class="empty-state">No products match “'+escapeHtml(state.search)+'”. Try a different search or category.</div>';
+      return;
+    }
+    grid.innerHTML = list.map(cardHtml).join('');
+    grid.addEventListener('click', gridClickHandler);
+  }
+
+  function cardHtml(p){
+    var badge = p.badge ? '<span class="badge '+p.badge+'">'+p.badge+'</span>' : '';
+    return (
+      '<a class="card" href="#/product/'+p.id+'" data-card="'+p.id+'">'+
+        '<div class="card-media">'+badge+iconFor(p.cat)+'</div>'+
+        '<div class="card-body">'+
+          '<div class="card-cat">'+labelFor(p.cat)+'</div>'+
+          '<div class="card-name">'+p.name+'</div>'+
+          '<div class="card-blurb">'+p.blurb+'</div>'+
+          '<div class="card-foot">'+
+            '<span class="card-price">$'+p.price.toFixed(2)+'</span>'+
+            '<button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to cart">+ CART</button>'+
+          '</div>'+
+        '</div>'+
+      '</a>'
+    );
+  }
+
+  function gridClickHandler(e){
+    var addBtn = e.target.closest('[data-add]');
+    if(addBtn){
+      e.preventDefault();
+      e.stopPropagation();
+      addToCart(addBtn.getAttribute('data-add'), 1);
+      flashButton(addBtn);
+    }
+  }
+
+  function flashButton(btn){
+    var original = btn.textContent;
+    btn.textContent = 'ADDED';
+    setTimeout(function(){ btn.textContent = original; }, 900);
+  }
+
+  function labelFor(cat){
+    var found = CATEGORIES.filter(function(c){ return c.id===cat; })[0];
+    return found ? found.label.replace(/s$/,'') : cat;
+  }
+
+  /* ================= RENDER: PRODUCT DETAIL ================= */
+  function renderProduct(id){
+    var p = byId[id];
+    var app = document.getElementById('app');
+    if(!p){
+      app.innerHTML = '<div class="empty-state">That product doesn’t exist. <a href="#/" style="color:var(--amber)">Back to catalog</a></div>';
+      return;
+    }
+    var qty = state.cart[id] || 1;
+    var badge = p.badge ? '<span class="badge '+p.badge+'">'+p.badge+'</span>' : '';
+    var specsHtml = p.specs.map(function(s){
+      return '<li>'+CROSS+'<span class="spec-label">'+s[0]+'</span><span>'+s[1]+'</span></li>';
+    }).join('');
+    var curveHtml = p.cat === 'switch' ? (
+      '<div class="curve-label">Actuation force curve</div>'+forceCurve(p.stem)
+    ) : '';
+
+    app.innerHTML =
+      '<a class="back-link" href="#/">&larr; Back to catalog</a>'+
+      '<div class="detail-grid">'+
+        '<div class="detail-media">'+badge+iconFor(p.cat)+'</div>'+
+        '<div>'+
+          '<div class="detail-cat">'+labelFor(p.cat)+'</div>'+
+          '<h1 class="detail-name">'+p.name+'</h1>'+
+          '<div class="detail-price">$'+p.price.toFixed(2)+' <span style="font-size:13px;color:var(--text-dim);font-weight:400">'+p.unit+'</span></div>'+
+          '<p class="detail-blurb">'+p.blurb+'</p>'+
+          '<ul class="spec-list">'+specsHtml+'</ul>'+
+          curveHtml+
+          '<div class="qty-row" style="margin-top:22px">'+
+            '<div class="stepper">'+
+              '<button id="qtyMinus" aria-label="Decrease quantity">-</button>'+
+              '<span id="qtyValue">'+qty+'</span>'+
+              '<button id="qtyPlus" aria-label="Increase quantity">+</button>'+
+            '</div>'+
+            '<button class="primary-btn" id="addToCartBtn">Add to cart</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+
+    var currentQty = qty;
+    document.getElementById('qtyMinus').addEventListener('click', function(){
+      currentQty = Math.max(1, currentQty-1);
+      document.getElementById('qtyValue').textContent = currentQty;
+    });
+    document.getElementById('qtyPlus').addEventListener('click', function(){
+      currentQty = Math.min(99, currentQty+1);
+      document.getElementById('qtyValue').textContent = currentQty;
+    });
+    document.getElementById('addToCartBtn').addEventListener('click', function(){
+      addToCart(id, currentQty);
+      var btn = document.getElementById('addToCartBtn');
+      var orig = btn.textContent;
+      btn.textContent = 'Added ✓';
+      setTimeout(function(){ btn.textContent = orig; }, 1000);
+    });
+  }
+
+  /* ================= RENDER: CART ================= */
+  function renderCart(){
+    var app = document.getElementById('app');
+    var ids = Object.keys(state.cart).filter(function(id){ return state.cart[id] > 0; });
+
+    if(ids.length === 0){
+      app.innerHTML =
+        '<div class="page-title">Cart</div>'+
+        '<h1 style="font-family:var(--mono);font-size:26px;margin-bottom:20px">Your cart</h1>'+
+        '<div class="empty-state" style="padding:60px 0">Your cart is empty. <a href="#/" style="color:var(--amber)">Browse the catalog</a></div>';
+      return;
+    }
+
+    var lines = ids.map(function(id){
+      var p = byId[id];
+      var qty = state.cart[id];
+      return (
+        '<div class="cart-line" data-line="'+id+'">'+
+          '<div class="cart-line-media">'+iconFor(p.cat)+'</div>'+
+          '<div>'+
+            '<div class="cart-line-name">'+p.name+'</div>'+
+            '<div class="cart-line-cat">'+labelFor(p.cat)+' · $'+p.price.toFixed(2)+' '+p.unit+'</div>'+
+            '<a class="remove-link" data-remove="'+id+'" href="javascript:void(0)">Remove</a>'+
+          '</div>'+
+          '<div class="stepper">'+
+            '<button data-dec="'+id+'" aria-label="Decrease quantity">-</button>'+
+            '<span>'+qty+'</span>'+
+            '<button data-inc="'+id+'" aria-label="Increase quantity">+</button>'+
+          '</div>'+
+          '<div style="font-family:var(--mono);font-weight:600">$'+(p.price*qty).toFixed(2)+'</div>'+
+        '</div>'
+      );
+    }).join('');
+
+    var subtotal = ids.reduce(function(sum,id){ return sum + byId[id].price*state.cart[id]; }, 0);
+    var shipping = subtotal > 75 ? 0 : 6.5;
+    var total = subtotal + shipping;
+
+    var app2 = document.getElementById('app');
+    app2.innerHTML =
+      '<div class="page-title">Cart</div>'+
+      '<h1 style="font-family:var(--mono);font-size:26px;margin-bottom:20px">Your cart</h1>'+
+      '<div id="cartLines">'+lines+'</div>'+
+      '<div class="cart-summary">'+
+        '<div class="summary-row"><span>Subtotal</span><span>$'+subtotal.toFixed(2)+'</span></div>'+
+        '<div class="summary-row"><span>Shipping</span><span>'+(shipping===0?'Free':'$'+shipping.toFixed(2))+'</span></div>'+
+        '<div class="summary-row total"><span>Total</span><span>$'+total.toFixed(2)+'</span></div>'+
+        '<button class="primary-btn" id="checkoutBtn" style="width:100%;margin-top:16px">Checkout</button>'+
+      '</div>';
+
+    var linesEl = document.getElementById('cartLines');
+    linesEl.addEventListener('click', function(e){
+      var inc = e.target.closest('[data-inc]');
+      var dec = e.target.closest('[data-dec]');
+      var rem = e.target.closest('[data-remove]');
+      if(inc){ addToCart(inc.getAttribute('data-inc'), 1); renderCart(); }
+      else if(dec){ addToCart(dec.getAttribute('data-dec'), -1); renderCart(); }
+      else if(rem){ delete state.cart[rem.getAttribute('data-remove')]; renderCart(); updateCartCount(); }
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', function(){
+      alert('This is a demo capstone project — checkout is not connected to a real payment processor.');
+    });
+  }
+
+  /* ================= CART LOGIC ================= */
+  function addToCart(id, delta){
+    var current = state.cart[id] || 0;
+    var next = Math.max(0, current + delta);
+    if(next === 0) delete state.cart[id];
+    else state.cart[id] = next;
+    updateCartCount();
+  }
+
+  function updateCartCount(){
+    var total = Object.keys(state.cart).reduce(function(sum,id){ return sum + state.cart[id]; }, 0);
+    document.getElementById('cartCount').textContent = total;
+  }
+
+  /* ================= SEARCH (debounced) ================= */
+  var searchTimer;
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    var value = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function(){
+      state.search = value;
+      if(parseRoute().name !== 'catalog'){ location.hash = '#/'; }
+      renderCatalog();
+    }, 180);
+  });
+
+  function escapeHtml(str){
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* ================= INIT ================= */
+  window.addEventListener('hashchange', navigate);
+  navigate();
+})();
+</script>
+</body>
+</html>
